@@ -4,7 +4,9 @@
   "customManagers": [
     {
       "customType": "regex",
-      "fileMatch": ["^\\.gitea/workflows/.*\\.yml$"],
+      "managerFilePatterns": [
+        "/^\\.gitea/workflows/.*\\.yml$/"
+      ],
       "matchStrings": ["zig_version=(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
       "depNameTemplate": "ziglang/zig",
       "datasourceTemplate": "github-releases",

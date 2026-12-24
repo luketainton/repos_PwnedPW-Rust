@@ -17,7 +17,28 @@ jobs:
           components: rustfmt, clippy
       - name: Check formatting
         run: cargo fmt --all -- --check
+      - name: Validate locked dependency graph
+        run: cargo metadata --locked --format-version 1 > /dev/null
       - name: Run Clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings
       - name: Run tests
-        run: cargo test --all-targets --all-features
+        run: cargo test --locked --all-targets --all-features
+
+  windows-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Install stable Rust with Windows target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-gnu
+      - name: Install Windows cross-compilation tools
+        run: |
+          apt-get update
+          apt-get install --yes binutils-mingw-w64-x86-64 gcc-mingw-w64-x86-64 cmake
+      - name: Check locked Windows target
+        env:
+          CC_x86_64_pc_windows_gnu: x86_64-w64-mingw32-gcc
+          CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER: x86_64-w64-mingw32-gcc
+        run: cargo check --locked --all-targets --all-features --target x86_64-pc-windows-gnu
